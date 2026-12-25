@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GATE CS normalisation explorer</title>
-<meta name="claude:search" content="An interactive explainer of GATE Computer Science marks normalisation. It shows histograms of official marks data for 2023 to 2026, a table of percentile ranges for mean plus SD, and a calculator where a student enters marks and sees the normalised marks worked out step by step. Pink newspaper-style charts with LaTeX formulas.">
+<meta name="claude:search" content="An interactive explainer of GATE Computer Science marks normalisation. It shows histograms of official marks data for 2023 to 2026, a table of percentile ranges for mean plus SD, and a calculator where a student enters marks and sees the normalised marks worked out step by step. Four buttons animate a bar that slides, rescales and stretches to show each operation. Pink newspaper-style charts with LaTeX formulas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
@@ -51,6 +51,20 @@ input,button{font:inherit}:focus-visible{outline:3px solid var(--claret);outline
 <tr><td>Lower: mean + SD</td><td><span data-t="M_{iq}"></span></td><td><span data-t="M_q^{\,g}"></span></td></tr>
 <tr><td>Upper: average of the top 0.1%</td><td><span data-t="\bar M_{ti}"></span></td><td><span data-t="\bar M_t^{\,g}"></span></td></tr></tbody></table>
 <p class="txt" style="margin-top:22px"><span class="w">Made-up example: a student scores <span data-t="M_{ij}=54"></span> in a session with <span data-t="M_{iq}=28"></span> and <span data-t="\bar M_{ti}=80"></span>. The whole paper has <span data-t="M_q^{\,g}=30"></span> and <span data-t="\bar M_t^{\,g}=85"></span>.</span></p>
+<style>
+#ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}@media(max-width:700px){#ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ops button,#playall{min-height:44px;padding:10px 12px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-align:left}
+#ops button small{display:block;font-size:14px;color:var(--soft)}
+#ops button[aria-pressed=true]{background:var(--claret);border-color:var(--claret);color:light-dark(#fff,#2a1018)}#ops button[aria-pressed=true] small{color:inherit}
+#bar{display:block;width:100%;height:236px;margin-top:16px}#bar text{font-size:13px;fill:var(--soft)}#bar .v{font-size:16px;font-weight:600;fill:var(--ink)}#bar .k{fill:var(--claret)}
+#cap{min-height:3.2em;margin:6px auto 10px}#gen li.on{border-top-color:var(--claret)}
+</style>
+<h3>See what each step does to the bar</h3>
+<p class="txt"><span class="w">The bar runs from the lower reference point to the upper one. The red part is how far along it the student is.</span></p>
+<div id="ops"></div>
+<svg id="bar" role="img"></svg>
+<p id="cap" aria-live="polite"></p>
+<div style="margin-bottom:30px"><button id="playall">Play all four steps</button></div>
 <ol id="gen">
 <li><h3>Distance from the lower point</h3><div data-d="M_{ij}-M_{iq}=54-28=26"></div><p>The student is 26 marks above the session's mean + SD.</p></li>
 <li><h3>Fraction of the session's gap</h3><div data-d="\frac{26}{80-28}=\frac{26}{52}=0.5"></div><p>They are halfway between the two reference points.</p></li>
@@ -184,6 +198,37 @@ function calc(){const y=document.querySelector('[name=yr]:checked').value,i=+doc
  st.push(['Convert to a GATE score',K(`S=350+550\\times\\frac{${f(N)}-${f(d.q)}}{${f(d.t)}-${f(d.q)}}\\approx ${Math.round(350+550*(N-d.q)/(d.t-d.q))}`,1),`Uses the General qualifying mark of ${d.q}. Scores are capped at 1000.`]);
  $('work').innerHTML=st.map(a=>`<li><b>${a[0]}</b><div class="scroll">${a[1]}</div>${a[2]?`<div class="small">${a[2]}</div>`:''}</li>`).join('')}
 document.querySelectorAll('#calc input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
+
+const OP=[['M_{iq}','Subtract','Slides left','The whole bar slides left by 28 marks, so the lower point sits at 0. Its length stays 52, and the student is at 26.'],
+['(\\bar M_{ti}-M_{iq})','Divide by','Measures as a fraction','The bar itself does not move. Its ruler changes: the full 52 marks now count as 1, so 26 marks becomes 0.5, or halfway.'],
+['(\\bar M_t^{\\,g}-M_q^{\\,g})','Multiply by','Stretches','The bar stretches from 52 to 55 marks, the length of the whole paper\'s gap. The student stays halfway, which is now 27.5.'],
+['M_q^{\\,g}','Add','Slides right','The whole bar slides right by 30 marks onto the whole paper\'s scale. The student lands on 57.5 normalised marks.']],
+ P=[[28,54,80],[0,26,52],[0,26,52],[0,27.5,55],[30,57.5,85]],LB=[[28,54,80],[0,26,52],[0,.5,1],[0,27.5,55],[30,57.5,85]],still=matchMedia('(prefers-reduced-motion:reduce)');
+let step=1,prog=1,raf=0,timer=0,all=false;
+const num=v=>String(+v.toFixed(prog<1?1:2));
+$('ops').innerHTML=OP.map((o,i)=>`<button data-k="${i+1}"><b>${o[1]} ${K(o[0])}</b><small>${o[2]}</small></button>`).join('');
+function bar(){const e=$('bar'),W=e.clientWidth||600,L=38,X=v=>L+v/100*(W-L-22),z=prog<1?prog*prog*(3-2*prog):1,A=P[step-1],B=P[step],now=B.map((v,i)=>A[i]+(v-A[i])*z),val=LB[step].map((v,i)=>LB[step-1][i]+(v-LB[step-1][i])*z),x=now.map(X),g=A.map(X),fr=step==2&&z>.5;
+ let s=`<text x="${g[2]+12}" y="45">Before</text><rect x="${g[0]}" y="30" width="${g[2]-g[0]}" height="20" fill="none" stroke="var(--soft)" stroke-dasharray="4 3"/><rect x="${g[0]}" y="30" width="${g[1]-g[0]}" height="20" fill="var(--claret)" opacity=".25"/>`;
+ g.forEach((u,i)=>s+=`<text x="${u}" y="22" text-anchor="middle">${+LB[step-1][i]}</text><line x1="${u}" y1="50" x2="${x[i]}" y2="94" stroke="${i==1?'var(--claret)':'var(--teal)'}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+ s+=`<rect x="${x[0]}" y="94" width="${x[2]-x[0]}" height="36" fill="var(--teal)"/><rect x="${x[0]}" y="94" width="${x[1]-x[0]}" height="36" fill="var(--claret)"/>`;
+ if(step==3&&z==1)s+=`<rect x="${X(52)}" y="94" width="${X(55)-X(52)}" height="36" fill="var(--ink)"/><text class="v" x="${x[2]+10}" y="117">3 marks longer</text>`;
+ if(step==1&&z==1)s+=`<text class="v" x="${x[2]+10}" y="117">\u2190 28 marks</text>`;
+ if(step==4&&z==1)s+=`<text class="v" x="${x[0]-10}" y="117" text-anchor="end">30 marks \u2192</text>`;
+ if(step==2&&z==1)s+=`<text class="v" x="${x[2]+10}" y="117">52 marks = 1</text>`;
+ ['mean + SD','student','top 0.1%'].forEach((w,i)=>s+=`<text class="v ${i==1?'k':''}" x="${x[i]}" y="150" text-anchor="middle">${num(val[i])}</text><text x="${x[i]}" y="167" text-anchor="middle">${w}</text>`);
+ const tk=fr?[0,.25,.5,.75,1].map(f=>[X(f*52),f]):[0,20,40,60,80,100].map(v=>[X(v),v]);
+ s+=`<line x1="${tk[0][0]}" x2="${tk[tk.length-1][0]}" y1="184" y2="184" stroke="var(--ink)" stroke-width="1.5"/>`;
+ tk.forEach(t=>s+=`<line x1="${t[0]}" x2="${t[0]}" y1="179" y2="189" stroke="var(--ink)" stroke-width="1.5"/><text x="${t[0]}" y="205" text-anchor="middle">${t[1]}</text>`);
+ s+=`<text x="${(tk[0][0]+tk[tk.length-1][0])/2}" y="226" text-anchor="middle">${fr?'Fraction of the gap':'Marks'}</text>`;e.innerHTML=s}
+function show(k,go){cancelAnimationFrame(raf);clearTimeout(timer);step=k;$('cap').textContent=OP[k-1][3];$('bar').setAttribute('aria-label',OP[k-1][3]);
+ document.querySelectorAll('#ops button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k-1));document.querySelectorAll('#gen li').forEach((l,i)=>l.classList.toggle('on',i==k-1));
+ $('playall').textContent=all?'Stop':'Play all four steps';
+ const end=()=>{if(all)timer=setTimeout(()=>{if(step<4)show(step+1,true);else{all=false;$('playall').textContent='Play all four steps'}},2600)};
+ if(!go||still.matches){prog=1;bar();end();return}
+ let t0;prog=0;const tick=t=>{t0??=t;prog=Math.min(1,(t-t0)/1300);bar();prog<1?raf=requestAnimationFrame(tick):end()};raf=requestAnimationFrame(tick)}
+document.querySelectorAll('#ops button').forEach(b=>b.onclick=()=>{all=false;show(+b.dataset.k,true)});
+$('playall').onclick=()=>{all=!all;if(all)show(1,true);else show(step,false)};
+const rb=new ResizeObserver(bar);rb.observe($('bar'));show(1,false);
 const ro=new ResizeObserver(()=>{hist();calc()});ro.observe($('hist'));hist();calc();
 }</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
