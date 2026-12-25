@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GATE CS normalisation explorer</title>
-<meta name="claude:search" content="An interactive explainer of GATE Computer Science marks normalisation. It shows histograms of official marks data for 2023 to 2026, a table of percentile ranges for mean plus SD, and a calculator where a student enters marks and sees the normalised marks worked out step by step. Four buttons animate a bar that slides, rescales and stretches to show each operation. Pink newspaper-style charts with LaTeX formulas.">
+<meta name="claude:search" content="An interactive explainer of GATE Computer Science marks normalisation. It shows histograms of official marks data for 2023 to 2026, a table of percentile ranges for mean plus SD, and a calculator where a student enters marks and sees the normalised marks worked out step by step. Each part of the formula is defined and boxed in turn, with sliders that move two example students through four pictures, a raw against normalised graph and common questions. Pink newspaper-style charts with LaTeX formulas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--pane:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f7e9e4);--soft:light-dark(#5e4f4a,#c9b4ac);--teal:light-dark(#0d7680,#4fb8c2);--claret:light-dark(#990f3d,#ff8fae);--line:light-dark(#d9b5aa,#56443c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#ffe3dc,#1c1512);--pane:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f7e9e4);--soft:light-dark(#5e4f4a,#c9b4ac);--teal:light-dark(#0d7680,#4fb8c2);--claret:light-dark(#990f3d,#ff8fae);--line:light-dark(#d9b5aa,#56443c)}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}
@@ -39,38 +39,54 @@ input,button{font:inherit}:focus-visible{outline:3px solid var(--claret);outline
 
 <style>
 #gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(260px,100%),34%),1fr));gap:26px 34px;margin-top:10px;padding:0;list-style:none}
+.katex .fbox{border:2.5px solid light-dark(#d3122a,#ff6b6b)!important}.ex{font-size:18px;margin:8px 0 6px}#eq{font-size:clamp(16px,2.4vw,24px)}#gen .katex-display{text-align:left}#gen .katex-display>.katex{text-align:left}@media(max-width:600px){#gen .katex-display{font-size:14px}}
+#gen .ask{font-weight:600;font-size:17px;margin:10px 0 4px}#gen p{max-width:62ch}
 #gen li{border-top:3px solid var(--teal);padding-top:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:36px;margin-top:34px}
 .two ul{padding-left:20px;margin:0}.two li{margin-bottom:10px}
 </style>
 <section class="band alt">
 <h2>The normalisation formula, step by step</h2>
 <p class="txt"><span class="w">Normalisation asks: if this session had been as hard as the exam overall, what would the student's marks have been?</span></p>
-<div class="scroll"><div data-d="\hat M_{ij}=\frac{\bar M_t^{\,g}-M_q^{\,g}}{\bar M_{ti}-M_{iq}}\,\bigl(M_{ij}-M_{iq}\bigr)+M_q^{\,g}"></div></div>
-<p class="txt"><span class="w">Here <span data-t="i"></span> is the session and <span data-t="j"></span> is the candidate. The formula uses two reference points, which exist in every session and in the whole paper.</span></p>
-<table><thead><tr><th>Reference point</th><th>In session <span data-t="i"></span></th><th>Whole paper</th></tr></thead><tbody>
-<tr><td>Lower: mean + SD</td><td><span data-t="M_{iq}"></span></td><td><span data-t="M_q^{\,g}"></span></td></tr>
-<tr><td>Upper: average of the top 0.1%</td><td><span data-t="\bar M_{ti}"></span></td><td><span data-t="\bar M_t^{\,g}"></span></td></tr></tbody></table>
-<p class="txt" style="margin-top:22px"><span class="w">Made-up example: a student scores <span data-t="M_{ij}=54"></span> in a session with <span data-t="M_{iq}=28"></span> and <span data-t="\bar M_{ti}=80"></span>. The whole paper has <span data-t="M_q^{\,g}=30"></span> and <span data-t="\bar M_t^{\,g}=85"></span>.</span></p>
 <style>
-#ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}@media(max-width:700px){#ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#ops button,#playall{min-height:44px;padding:10px 12px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-align:left}
-#ops button small{display:block;font-size:14px;color:var(--soft)}
-#ops button[aria-pressed=true]{background:var(--claret);border-color:var(--claret);color:light-dark(#fff,#2a1018)}#ops button[aria-pressed=true] small{color:inherit}
-#bar{display:block;width:100%;height:236px;margin-top:16px}#bar text{font-size:13px;fill:var(--soft)}#bar .v{font-size:16px;font-weight:600;fill:var(--ink)}#bar .k{fill:var(--claret)}
-#cap{min-height:3.2em;margin:6px auto 10px}#gen li.on{border-top-color:var(--claret)}
+.tr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}@media(max-width:600px){.tr{grid-template-columns:minmax(0,1fr);gap:4px}}.tr:last-child{border-bottom:1px solid var(--line)}
+.tk{position:relative;height:78px;margin-inline:4px 14px}.tk::before{content:"";position:absolute;inset:38px 0 auto;border-top:2px solid var(--line)}.gap{position:absolute;top:33px;height:12px;background:var(--ink);opacity:.28}
+.me{position:absolute;top:29px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--claret)}.n{position:absolute;top:52px;transform:translateX(-50%);font-weight:600;font-variant-numeric:tabular-nums}.n.up{top:0;font-size:18px}
 </style>
-<h3>See what each step does to the bar</h3>
-<p class="txt"><span class="w">The bar runs from the lower reference point to the upper one. The red part is how far along it the student is.</span></p>
-<div id="ops"></div>
-<svg id="bar" role="img"></svg>
-<p id="cap" aria-live="polite"></p>
-<div style="margin-bottom:30px"><button id="playall">Play all four steps</button></div>
+<h3 style="margin-top:20px">Why it is needed: two students, two sessions</h3>
+<p class="txt"><span class="w">Vikarna sat a tougher session and scored 54. Yuyutsu sat an easier one and scored 62. Did Yuyutsu do better? Look at where each dot sits between mean + SD (left end of the grey bar) and the top 0.1% average (right end).</span></p>
+<div style="margin-bottom:14px"><div class="tr"><div><b>Vikarna</b><div class="small">Tougher session, raw marks</div></div><div class="tk" role="img" aria-label="Vikarna: mean + SD 28, student 54, top 0.1% average 80"><i class="gap" style="left:28%;width:52%"></i><span class="n" style="left:28%">28</span><span class="n" style="left:80%">80</span><i class="me" style="left:54%"></i><span class="n up" style="left:54%">54</span></div></div><div class="tr"><div><b>Yuyutsu</b><div class="small">Easier session, raw marks</div></div><div class="tk" role="img" aria-label="Yuyutsu: mean + SD 34, student 62, top 0.1% average 90"><i class="gap" style="left:34%;width:56%"></i><span class="n" style="left:34%">34</span><span class="n" style="left:90%">90</span><i class="me" style="left:62%"></i><span class="n up" style="left:62%">62</span></div></div><div class="tr"><div><b>Both</b><div class="small">Whole paper, normalised marks</div></div><div class="tk" role="img" aria-label="Both: mean + SD 30, student 57.5, top 0.1% average 85"><i class="gap" style="left:30%;width:55%"></i><span class="n" style="left:30%">30</span><span class="n" style="left:85%">85</span><i class="me" style="left:57.5%"></i><span class="n up" style="left:57.5%">57.5</span></div></div></div>
+<p class="txt"><span class="w">Both are exactly halfway along their own session's bar, so both get the same normalised marks, 57.5. Yuyutsu's extra 8 marks came from an easier paper. (Names borrowed from the Mahabharata; the marks are made up.)</span></p>
+<h3 style="margin-top:28px">The formula</h3>
+<div class="scroll" id="eq"><div data-d="\hat M_{ij}=\frac{M_{ij}-M_{iq}}{\bar M_{ti}-M_{iq}}\times\bigl(\bar M_t^{\,g}-M_q^{\,g}\bigr)+M_q^{\,g}"></div></div>
+<div id="words"><b>In plain words:</b> (<span>your marks</span> − <span>strong student in your session</span>) ÷ (<span>toppers in your session</span> − <span>strong student in your session</span>) × (<span>toppers overall</span> − <span>strong student overall</span>) + <span>strong student overall</span></div>
+<style>#words{padding:14px 0;border-block:1px solid var(--line)}#words span{font-weight:600}</style>
+<p class="small" style="margin-top:8px">"Strong student" means marks equal to mean + SD. "Toppers" means the top 0.1% average.</p>
+<h3 style="margin-top:22px">What each term means</h3>
+<table class="stack" id="terms"><thead><tr><th>Term</th><th>Meaning</th><th>Measured over</th><th>Vikarna's values</th></tr></thead><tbody><tr><td data-l="Term"><span data-t="\hat M_{ij}"></span></td><td data-l="Meaning"><b>Normalised marks</b> of the student: the answer we want</td><td data-l="Measured over">One student</td><td data-l="Example">57.5</td></tr>
+<tr><td data-l="Term"><span data-t="M_{ij}"></span></td><td data-l="Meaning"><b>Raw marks</b> the student actually scored</td><td data-l="Measured over">One student</td><td data-l="Example"><b>54</b></td></tr>
+<tr><td data-l="Term"><span data-t="M_{iq}"></span></td><td data-l="Meaning"><b>Session mean + SD</b>: the marks of a strong student in the session, ahead of roughly 85% of candidates</td><td data-l="Measured over">The student's session</td><td data-l="Example"><b>28</b></td></tr>
+<tr><td data-l="Term"><span data-t="\bar M_{ti}"></span></td><td data-l="Meaning"><b>Session top 0.1% average</b>: the average marks of the session's toppers</td><td data-l="Measured over">The student's session</td><td data-l="Example"><b>80</b></td></tr>
+<tr><td data-l="Term"><span data-t="M_q^{\,g}"></span></td><td data-l="Meaning"><b>Whole-paper mean + SD</b>: the same strong-student point</td><td data-l="Measured over">All sessions together</td><td data-l="Example"><b>30</b></td></tr>
+<tr><td data-l="Term"><span data-t="\bar M_t^{\,g}"></span></td><td data-l="Meaning"><b>Whole-paper top 0.1% average</b>: the same toppers' point</td><td data-l="Measured over">All sessions together</td><td data-l="Example"><b>85</b></td></tr>
+</tbody></table>
+<p class="txt small" style="margin-top:12px"><span class="w">The small letters: <span data-t="i"></span> is the session, <span data-t="j"></span> is the student, <span data-t="g"></span> marks a whole-paper (global) value, <span data-t="t"></span> marks the toppers and <span data-t="q"></span> marks the mean + SD point.</span></p>
+<h3 style="margin-top:30px">Follow both students through the four steps</h3>
+<p class="txt"><span class="w">Move the sliders, or try a case below, and watch all four pictures change. Vikarna's session has a strong student at 28 and toppers at 80. Yuyutsu's has 34 and 90. The whole paper has 30 and 85.</span></p>
+<style>
+#pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#pre button{min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-align:left}#pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#sl{position:sticky;top:0;z-index:2;background:var(--pane);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));column-gap:34px;padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+#sl label{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:10px;font-weight:600}#sl b{font-variant-numeric:tabular-nums}
+#sV{accent-color:var(--claret)}#gen svg{display:block;overflow:visible;width:100%;margin:14px 0 8px}#gen svg text{font-size:13px;fill:var(--soft)}#gen svg .h{font-size:15px;font-weight:600;fill:var(--ink)}#gen svg .num{font-size:14px;font-weight:600;fill:var(--ink)}
+.take{font-weight:600;border-left:0;margin-top:8px}.ex>div{margin:8px 0}
+</style>
+<div id="two4"><div id="pre"></div>
+<div id="sl"><label for="sV"><span>Vikarna <b id="oV"></b></span><input id="sV" type="range" min="0" max="100" step="1" value="54"></label><label for="sY"><span>Yuyutsu <b id="oY"></b></span><input id="sY" type="range" min="0" max="100" step="1" value="62"></label></div>
 <ol id="gen">
-<li><h3>Distance from the lower point</h3><div data-d="M_{ij}-M_{iq}=54-28=26"></div><p>The student is 26 marks above the session's mean + SD.</p></li>
-<li><h3>Fraction of the session's gap</h3><div data-d="\frac{26}{80-28}=\frac{26}{52}=0.5"></div><p>They are halfway between the two reference points.</p></li>
-<li><h3>Same fraction of the paper's gap</h3><div data-d="0.5\times(85-30)=27.5"></div><p>Halfway along the whole paper's gap is 27.5 marks.</p></li>
-<li><h3>Add the paper's lower point</h3><div data-d="27.5+30=57.5"></div><p>The normalised marks are 57.5, still halfway.</p></li>
-</ol>
+<li><h3>Distance from the lower point</h3><div class="scroll"><div data-d="\hat M_{ij}=\frac{\boxed{M_{ij}-M_{iq}}}{\bar M_{ti}-M_{iq}}\times\bigl(\bar M_t^{\,g}-M_q^{\,g}\bigr)+M_q^{\,g}"></div></div><p class="ask">How far am I from a strong student in my session?</p><p>This is your lead, in marks, over a student at mean + SD, who is already ahead of roughly 85% of the session. It does not compare you with the average student. If it is negative, you are behind that strong student, not necessarily below average.</p><svg id="p1" role="img"></svg><div class="ex" id="x1"></div><p class="take" id="t1"></p></li>
+<li><h3>Fraction of the session's gap</h3><div class="scroll"><div data-d="\hat M_{ij}=\boxed{\frac{M_{ij}-M_{iq}}{\bar M_{ti}-M_{iq}}}\times\bigl(\bar M_t^{\,g}-M_q^{\,g}\bigr)+M_q^{\,g}"></div></div><p class="ask">How far along the way to the toppers am I?</p><p>The bottom part is the distance from the strong student to the toppers in your session. Dividing your lead by it gives your position: 0 is level with the strong student and 1 is level with the toppers' average. It has no units, so it can be compared across sessions, whichever paper you got.</p><svg id="p2" role="img"></svg><div class="ex" id="x2"></div><p class="take" id="t2"></p></li>
+<li><h3>Same fraction of the paper's gap</h3><div class="scroll"><div data-d="\hat M_{ij}=\boxed{\frac{M_{ij}-M_{iq}}{\bar M_{ti}-M_{iq}}\times\bigl(\bar M_t^{\,g}-M_q^{\,g}\bigr)}+M_q^{\,g}"></div></div><p class="ask">What is that position worth on the whole paper?</p><p>The bracket is the same strong-student-to-toppers distance, measured over all sessions together. Multiplying turns your position back into marks: same position, new ruler. The result is your lead over the whole paper's strong student, not your final marks yet.</p><svg id="p3" role="img"></svg><div class="ex" id="x3"></div><p class="take" id="t3"></p></li>
+<li><h3>Add the paper's lower point</h3><div class="scroll"><div data-d="\hat M_{ij}=\frac{M_{ij}-M_{iq}}{\bar M_{ti}-M_{iq}}\times\bigl(\bar M_t^{\,g}-M_q^{\,g}\bigr)\;\boxed{+M_q^{\,g}}"></div></div><p class="ask">Where does that lead start from?</p><p>So far you only have a lead, and a lead needs a starting point. Adding the whole paper's strong-student marks places you on the common scale used for every session. This gives your normalised marks.</p><svg id="p4" role="img"></svg><div class="ex" id="x4"></div><p class="take" id="t4"></p></li>
+</ol></div>
 <div class="two"><div><h3>Quick checks</h3><table><thead><tr><th>Raw</th><th>Normalised</th><th>Why</th></tr></thead><tbody>
 <tr><td><span data-t="28=M_{iq}"></span></td><td><span data-t="30=M_q^{\,g}"></span></td><td>Lower maps to lower</td></tr>
 <tr><td><span data-t="54"></span></td><td><span data-t="57.5"></span></td><td>Halfway stays halfway</td></tr>
@@ -100,7 +116,7 @@ fieldset:disabled{opacity:.5}.opts b{white-space:nowrap}
 #marks{width:150px;height:56px;font-size:28px;font-weight:600;padding:0 12px;border:2px solid var(--ink);background:var(--pane);color:var(--ink);border-radius:0}
 #err{color:var(--claret);font-weight:600;min-height:1.5em;margin:4px 0 14px}
 input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
-#big{font-size:clamp(56px,9vw,92px);font-weight:800;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
+#big{font-size:clamp(56px,9vw,92px);font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 #facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0;padding-block:16px;border-block:1px solid var(--line)}#facts b{display:block;font-size:24px}
 #map{display:block;width:100%;height:190px}#map text{font-size:13px;fill:var(--ink)}#map .k{fill:var(--claret);font-weight:600}
 .steps{list-style:none;padding:0;margin:14px auto 0}.steps li{padding:14px 0;border-top:1px solid var(--line)}
@@ -122,11 +138,25 @@ input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
 <div id="facts"></div>
 <svg id="map" role="img"></svg>
 </div></div>
+<h3 style="margin-top:30px">Raw marks against normalised marks</h3>
+<p class="txt"><span class="w" id="rvt"></span></p>
+<svg id="rv" role="img" style="display:block;width:100%;height:380px"></svg><style>#rv{max-width:820px!important;margin-inline:0!important}#rv text{font-size:13px;fill:var(--soft)}#rv .on{fill:var(--ink);font-weight:600}#rv .k{fill:var(--claret);font-weight:600}</style>
 <h3 style="margin-top:30px">How this number was worked out</h3>
 <ol class="steps" id="work"></ol>
 </section>
 
-<section class="band"><h2>Sources and limits</h2>
+<section class="band"><h2>Common questions</h2>
+<style>#faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(300px,100%),34%),1fr));gap:22px 40px;margin-top:16px}#faq p{margin:0}</style>
+<div id="faq"><div><h3>Can the fraction be negative?</h3><p>Yes. It is negative for anyone below their session's mean + SD, which is roughly 85% of candidates. It does not mean negative marks. In the example, 15 raw marks gives −0.25 and 16.25 normalised marks.</p></div>
+<div><h3>Can the fraction be more than 1?</h3><p>Yes, for a few toppers. The upper point is an average of the top 0.1%, so some of them score above it.</p></div>
+<div><h3>Does a negative value mean I am below average?</h3><p>No. The comparison is with mean + SD, not the mean. In 2026 the mean was 18.51 and mean + SD was 30.09, so a student with 25 marks was above average but below the reference point.</p></div>
+<div><h3>Is the fraction a percentile?</h3><p>No. A fraction of 0.5 means halfway between a strong student and the toppers. Even a fraction of 0 is already at about the 85th percentile.</p></div>
+<div><h3>Can normalisation change my rank within my session?</h3><p>No. Everyone in a session goes through the same straight line, so the order stays the same. It only affects how you compare with the other sessions.</p></div>
+<div><h3>Can I work out my official normalised marks here?</h3><p>Not for 2024 to 2026. That needs each session's own values, which the official reports used here do not give. The calculator shows what would happen under the session difficulty you choose.</p></div>
+</div>
+</section>
+
+<section class="band alt"><h2>Sources and limits</h2>
 <p class="txt"><span class="w">Counts, means, SDs, top 0.1% averages and qualifying marks come from the official GATE reports: <a href="https://gate.iitk.ac.in/GATE2023/doc/GATE2023_Statistical_Report_WEB.pdf">2023, IIT Kanpur</a>, <a href="https://gate2024.iisc.ac.in/wp-content/uploads/2026/04/GATE2024StatisticalAndPerformanceReportWebVersion.pdf">2024, IISc Bengaluru</a>, <a href="https://gate2025.iitr.ac.in/doc/download/GATE2025StatisticalAndPerformanceReportWebVersion.pdf">2025, IIT Roorkee</a> and <a href="https://gate2026.iitg.ac.in/doc/report/GATE%202026%20Statistical%20And%20Performance%20Report%20Web%20Version.pdf">2026, IIT Guwahati</a>.</span></p>
 <p class="txt small"><span class="w">The 2024 report does not say whether its marks tables are raw or normalised. This page uses the whole-paper figures as published. It is a teaching aid, not an official GATE calculator.</span></p>
 </section>
@@ -172,22 +202,32 @@ function map(d,M,q,t,N,one){const e=$('map'),W=e.clientWidth||400,L=14,X=v=>L+Ma
  let s=`<text x="${L}" y="16">${nm[0]}</text><text x="${L}" y="186">${nm[1]}</text>`;
  [a,b].forEach(y=>s+=`<line x1="${X(0)}" x2="${X(100)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`);
  const pts=one?[]:[[q,d.g],[t,d.t]];
- pts.forEach(([u,v])=>s+=`<line x1="${X(u)}" y1="${a}" x2="${X(v)}" y2="${b}" stroke="var(--teal)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${X(u)}" cy="${a}" r="5" fill="var(--teal)"/><circle cx="${X(v)}" cy="${b}" r="5" fill="var(--teal)"/>`);
+ pts.forEach(([u,v])=>s+=`<line x1="${X(u)}" y1="${a}" x2="${X(v)}" y2="${b}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${X(u)}" cy="${a}" r="5" fill="var(--teal)"/><circle cx="${X(v)}" cy="${b}" r="5" fill="var(--teal)"/>`);
  const near=v=>pts.some(p=>Math.abs(X(p[0])-X(v))<44),nearB=v=>pts.some(p=>Math.abs(X(p[1])-X(v))<44);
  pts.forEach(([u,v])=>s+=`<text x="${X(u)}" y="${a-12}" text-anchor="middle">${f(u)}</text><text x="${X(v)}" y="${b+22}" text-anchor="middle">${f(v)}</text>`);
  s+=`<line x1="${X(M)}" y1="${a}" x2="${X(N)}" y2="${b}" stroke="var(--claret)" stroke-width="3"/><circle cx="${X(M)}" cy="${a}" r="7" fill="var(--claret)"/><circle cx="${X(N)}" cy="${b}" r="7" fill="var(--claret)"/><text class="k" x="${X(M)}" y="${near(M)?a-28:a-12}" text-anchor="middle">${f(M)}</text><text class="k" x="${X(N)}" y="${nearB(N)?b+38:b+22}" text-anchor="middle">${f(N)}</text>`;
  e.innerHTML=s;e.setAttribute('aria-label',`${f(M)} raw marks map to ${f(N)} normalised marks`)}
+function rv(d,M,i,N,one){const e=$('rv'),W=e.clientWidth||600,H=380,L=40,R=78,T=14,B=332,X=v=>L+v/100*(W-L-R),V=v=>B-(v+5)/115*(B-T);
+ let s='<clipPath id="cp"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'"/></clipPath>';
+ [0,20,40,60,80,100].forEach(t=>s+=`<line x1="${L}" x2="${W-R}" y1="${V(t)}" y2="${V(t)}" stroke="var(--line)"/><text x="${L-6}" y="${V(t)+4}" text-anchor="end">${t}</text><text x="${X(t)}" y="${B+18}" text-anchor="middle">${t}</text>`);
+ s+=`<text x="${(L+W-R)/2}" y="${B+38}" text-anchor="middle">Raw marks</text><text x="${L+4}" y="${T+8}">Normalised marks</text>`;
+ const ls=one?[[0,'No change']]:i==3?[[0,'Same'],[3,'My own']]:[[0,'Same'],[1,'Tougher'],[2,'Easier']],y0=V(100);
+ ls.forEach(([k,w])=>{const[o,p]=off(k),g=v=>one?v:norm(d,v,d.g+o,d.t+p),on=k==i||one;let ly=Math.max(T+6,Math.min(B,V(g(100))));if(k&&Math.abs(ly-y0)<16)ly=y0+(ly>y0?16:-16);
+ s+=`<line clip-path="url(#cp)" x1="${X(0)}" y1="${V(g(0))}" x2="${X(100)}" y2="${V(g(100))}" stroke="${on?'var(--ink)':'var(--soft)'}" stroke-width="${on?3:1.5}" ${k==1?'stroke-dasharray="9 5"':k==2?'stroke-dasharray="2 4"':''}/><text class="${on?'on':''}" x="${W-R+8}" y="${ly+4}">${w}</text>`});
+ s+=`<path d="M${X(M)},${V(0)}V${V(N)}H${L}" fill="none" stroke="var(--claret)" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${X(M)}" cy="${V(N)}" r="7" fill="var(--claret)"/><text class="k" x="${X(M)+(M>75?-12:12)}" y="${M>75?V(N)-14:Math.min(V(0)-8,V(N)+48)}" text-anchor="${M>75?'end':'start'}">${f(M)} becomes ${f(N)}</text>`;
+ e.innerHTML=s;e.setAttribute('aria-label',`${f(M)} raw marks become ${f(N)} normalised marks`);
+ $('rvt').textContent=one?'With one session, every student keeps their raw marks.':i==3?'The solid "Same" line means no change. Where your line is above it, marks go up; where it is below, marks go down.':'On the "Same" line nothing changes. The tougher-session line rises above it, so marks go up. The easier-session line falls below it, so marks go down. The gap is widest for high scorers.'}
 function calc(){const y=document.querySelector('[name=yr]:checked').value,i=+document.querySelector('[name=sc]:checked').value,d=D[y],one=y=='2023',M=parseFloat($('marks').value),ok=M>=1&&M<=100;
  $('sess').disabled=one;$('own').hidden=i!=3||one;
  $('dqo').textContent=f(d.g+ +$('dq').value);$('dto').textContent=f(d.t+ +$('dt').value);
  $('err').textContent=ok?'':'Enter a number from 1 to 100.';$('marks').setAttribute('aria-invalid',!ok);
  S.forEach((s,k)=>{const[o,p]=off(k);$('r-'+s[0]).textContent=ok&&!one?f(Math.min(100,norm(d,M,d.g+o,d.t+p))):''});
- if(!ok){$('big').textContent='–';$('say').textContent='';$('facts').innerHTML=$('work').innerHTML=$('map').innerHTML='';return}
+ if(!ok){$('big').textContent='–';$('say').textContent='';$('facts').innerHTML=$('work').innerHTML=$('map').innerHTML=$('rv').innerHTML=$('rvt').textContent='';return}
  const[o,p]=one?[0,0]:off(i),q=d.g+o,t=d.t+p,R=one?M:norm(d,M,q,t),N=Math.min(100,R),P=pct(d,N),sc=Math.min(1000,350+550*(N-d.q)/(d.t-d.q));
  $('big').textContent=f(N);
  $('say').textContent=(one?'GATE CS 2023 had one session, so normalised marks equal raw marks.':i==0?'If your session matched the whole paper, normalisation changes nothing.':`Illustration only: this assumes a session with mean + SD of ${f(q)} and a top 0.1% average of ${f(t)}.`)+(R>100?' The formula gives more than 100, so it is shown as 100.':'');
  $('facts').innerHTML=`<div><b>${P.e==null?'Below '+P.hi.toFixed(1):'about '+P.e.toFixed(P.e>99?1:0)}</b>percentile in the whole paper<div class="small">Guaranteed range ${P.lo.toFixed(1)} to ${P.hi.toFixed(1)}</div></div><div><b>${Math.round(sc)}</b>GATE score out of 1000<div class="small">From ${y}'s official values</div></div>`;
- map(d,M,q,t,N,one);
+ map(d,M,q,t,N,one);rv(d,M,i,N,one);
  const G=d.t-d.g,g=t-q,x=M-q,fr=x/g,n=v=>v<0?`(${f(v)})`:f(v),st=[];
  if(one)st.push(['Only one session',K(`\\hat M_{ij}=M_{ij}=${f(M)}`,1),'With one session there is nothing to adjust for, so the raw marks are used directly.']);
  else st.push(['Values used',K(`M_q^{\\,g}=${f(d.g)},\\quad \\bar M_t^{\\,g}=${f(d.t)}`,1)+K(`M_{iq}=${f(q)},\\quad \\bar M_{ti}=${f(t)}`,1),`The first line is official data for ${y}. The second line is the assumption you chose.`],
@@ -199,36 +239,39 @@ function calc(){const y=document.querySelector('[name=yr]:checked').value,i=+doc
  $('work').innerHTML=st.map(a=>`<li><b>${a[0]}</b><div class="scroll">${a[1]}</div>${a[2]?`<div class="small">${a[2]}</div>`:''}</li>`).join('')}
 document.querySelectorAll('#calc input').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
 
-const OP=[['M_{iq}','Subtract','Slides left','The whole bar slides left by 28 marks, so the lower point sits at 0. Its length stays 52, and the student is at 26.'],
-['(\\bar M_{ti}-M_{iq})','Divide by','Measures as a fraction','The bar itself does not move. Its ruler changes: the full 52 marks now count as 1, so 26 marks becomes 0.5, or halfway.'],
-['(\\bar M_t^{\\,g}-M_q^{\\,g})','Multiply by','Stretches','The bar stretches from 52 to 55 marks, the length of the whole paper\'s gap. The student stays halfway, which is now 27.5.'],
-['M_q^{\\,g}','Add','Slides right','The whole bar slides right by 30 marks onto the whole paper\'s scale. The student lands on 57.5 normalised marks.']],
- P=[[28,54,80],[0,26,52],[0,26,52],[0,27.5,55],[30,57.5,85]],LB=[[28,54,80],[0,26,52],[0,.5,1],[0,27.5,55],[30,57.5,85]],still=matchMedia('(prefers-reduced-motion:reduce)');
-let step=1,prog=1,raf=0,timer=0,all=false;
-const num=v=>String(+v.toFixed(prog<1?1:2));
-$('ops').innerHTML=OP.map((o,i)=>`<button data-k="${i+1}"><b>${o[1]} ${K(o[0])}</b><small>${o[2]}</small></button>`).join('');
-function bar(){const e=$('bar'),W=e.clientWidth||600,L=38,X=v=>L+v/100*(W-L-22),z=prog<1?prog*prog*(3-2*prog):1,A=P[step-1],B=P[step],now=B.map((v,i)=>A[i]+(v-A[i])*z),val=LB[step].map((v,i)=>LB[step-1][i]+(v-LB[step-1][i])*z),x=now.map(X),g=A.map(X),fr=step==2&&z>.5;
- let s=`<text x="${g[2]+12}" y="45">Before</text><rect x="${g[0]}" y="30" width="${g[2]-g[0]}" height="20" fill="none" stroke="var(--soft)" stroke-dasharray="4 3"/><rect x="${g[0]}" y="30" width="${g[1]-g[0]}" height="20" fill="var(--claret)" opacity=".25"/>`;
- g.forEach((u,i)=>s+=`<text x="${u}" y="22" text-anchor="middle">${+LB[step-1][i]}</text><line x1="${u}" y1="50" x2="${x[i]}" y2="94" stroke="${i==1?'var(--claret)':'var(--teal)'}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
- s+=`<rect x="${x[0]}" y="94" width="${x[2]-x[0]}" height="36" fill="var(--teal)"/><rect x="${x[0]}" y="94" width="${x[1]-x[0]}" height="36" fill="var(--claret)"/>`;
- if(step==3&&z==1)s+=`<rect x="${X(52)}" y="94" width="${X(55)-X(52)}" height="36" fill="var(--ink)"/><text class="v" x="${x[2]+10}" y="117">3 marks longer</text>`;
- if(step==1&&z==1)s+=`<text class="v" x="${x[2]+10}" y="117">\u2190 28 marks</text>`;
- if(step==4&&z==1)s+=`<text class="v" x="${x[0]-10}" y="117" text-anchor="end">30 marks \u2192</text>`;
- if(step==2&&z==1)s+=`<text class="v" x="${x[2]+10}" y="117">52 marks = 1</text>`;
- ['mean + SD','student','top 0.1%'].forEach((w,i)=>s+=`<text class="v ${i==1?'k':''}" x="${x[i]}" y="150" text-anchor="middle">${num(val[i])}</text><text x="${x[i]}" y="167" text-anchor="middle">${w}</text>`);
- const tk=fr?[0,.25,.5,.75,1].map(f=>[X(f*52),f]):[0,20,40,60,80,100].map(v=>[X(v),v]);
- s+=`<line x1="${tk[0][0]}" x2="${tk[tk.length-1][0]}" y1="184" y2="184" stroke="var(--ink)" stroke-width="1.5"/>`;
- tk.forEach(t=>s+=`<line x1="${t[0]}" x2="${t[0]}" y1="179" y2="189" stroke="var(--ink)" stroke-width="1.5"/><text x="${t[0]}" y="205" text-anchor="middle">${t[1]}</text>`);
- s+=`<text x="${(tk[0][0]+tk[tk.length-1][0])/2}" y="226" text-anchor="middle">${fr?'Fraction of the gap':'Marks'}</text>`;e.innerHTML=s}
-function show(k,go){cancelAnimationFrame(raf);clearTimeout(timer);step=k;$('cap').textContent=OP[k-1][3];$('bar').setAttribute('aria-label',OP[k-1][3]);
- document.querySelectorAll('#ops button').forEach((b,i)=>b.setAttribute('aria-pressed',i==k-1));document.querySelectorAll('#gen li').forEach((l,i)=>l.classList.toggle('on',i==k-1));
- $('playall').textContent=all?'Stop':'Play all four steps';
- const end=()=>{if(all)timer=setTimeout(()=>{if(step<4)show(step+1,true);else{all=false;$('playall').textContent='Play all four steps'}},2600)};
- if(!go||still.matches){prog=1;bar();end();return}
- let t0;prog=0;const tick=t=>{t0??=t;prog=Math.min(1,(t-t0)/1300);bar();prog<1?raf=requestAnimationFrame(tick):end()};raf=requestAnimationFrame(tick)}
-document.querySelectorAll('#ops button').forEach(b=>b.onclick=()=>{all=false;show(+b.dataset.k,true)});
-$('playall').onclick=()=>{all=!all;if(all)show(1,true);else show(step,false)};
-const rb=new ResizeObserver(bar);rb.observe($('bar'));show(1,false);
+
+const ST=[{n:'Vikarna',q:28,t:80,c:'var(--claret)',i:'sV',o:'oV'},{n:'Yuyutsu',q:34,t:90,c:'var(--teal)',i:'sY',o:'oY'}],
+PR=[['Different marks, same result',54,62],['Same raw marks, 60 each',60,60],['Vikarna behind the strong student',20,62],['Yuyutsu above the toppers\' average',54,95]],
+n1=v=>String(+v.toFixed(1)).replace('-','\u2212'),n3=v=>String(+v.toFixed(3)),nm=v=>n3(v).replace('-','\u2212'),pr=(v,g)=>v<0?`(${g(v)})`:g(v),k1=v=>String(+v.toFixed(1));
+$('pre').innerHTML=PR.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+const man=(x,y,c)=>`<circle cx="${x}" cy="${y-22}" r="6" fill="${c}"/><path d="M${x-8},${y}v-6a8,8 0 0 1 16,0v6z" fill="${c}"/>`,
+post=(x,y,t,an)=>`<line x1="${x}" x2="${x}" y1="${y-14}" y2="${y+7}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+22}" text-anchor="${an||'middle'}">${t}</text>`;
+function row(y,W,X,h,lo,hi,ps,from,to,c,lab){const L=y+74,back=to<from,a=X(Math.min(from,to)),b=X(Math.max(from,to));
+ return `<text class="h" x="0" y="${y+14}">${h}</text><line x1="${X(lo)}" x2="${X(hi)}" y1="${L}" y2="${L}" stroke="var(--soft)" stroke-width="2"/><rect x="${a}" y="${L-5}" width="${Math.max(0,b-a)}" height="10" fill="${back?'var(--pane)':c}" stroke="${c}" stroke-width="2" ${back?'stroke-dasharray="4 3"':''}/>`+ps.map(p=>post(X(p[0]),L,p[1],p[2])).join('')+man(X(to),L-7,c)+`<text class="num" x="${X(to)}" y="${L-39}" text-anchor="middle">${lab}</text>`}
+function pics(){const A=ST.map(o=>{const M=+$(o.i).value,l=M-o.q,g=o.t-o.q,fr=l/g,ld=fr*55;$(o.o).textContent=M;return{...o,M,l,g,fr,ld,N:30+ld}}),[a,b]=A,H=224;
+ document.querySelectorAll('#pre button').forEach((e,i)=>e.setAttribute('aria-pressed',PR[i][1]==a.M&&PR[i][2]==b.M));
+ const put=(i,h,fn,al)=>{const e=$('p'+i),W=e.clientWidth||320;e.style.height=h+'px';e.innerHTML=fn(W);e.setAttribute('aria-label',al)},
+ mk=W=>v=>16+v/108*(W-32),fx=W=>v=>16+(v+.7)/2.15*(W-32),ah=l=>l<0?`${n1(-l)} marks behind`:`${n1(l)} marks ahead`;
+ put(1,H,W=>A.map((o,i)=>row(i*112,W,mk(W),`${o.n}: ${ah(o.l)}`,0,100,[[o.q,'strong student, '+o.q]],o.q,o.M,o.c,o.M)).join(''),A.map(o=>`${o.n} is ${ah(o.l)}`).join('; '));
+ put(2,H,W=>A.map((o,i)=>row(i*112,W,fx(W),`${o.n}: ${nm(o.fr)} of a ${o.g}-mark distance`,-.7,1.45,[[0,'strong, '+o.q],[1,'toppers, '+o.t]],0,o.fr,o.c,nm(o.fr))).join(''),A.map(o=>`${o.n} is ${n3(o.fr)} of the way`).join('; '));
+ put(3,206,W=>{const X=fx(W);let s=A.map((o,i)=>`<circle cx="7" cy="${10+i*21}" r="6" fill="${o.c}"/><text class="h" x="20" y="${15+i*21}">${o.n}: ${nm(o.fr)} becomes ${n1(o.ld)} marks</text>`).join('');
+  s+=`<text x="0" y="64">Position in session</text><text x="0" y="203">Lead on the whole paper, in marks</text>`;
+  [92,158].forEach(y=>s+=`<line x1="${X(-.7)}" x2="${X(1.45)}" y1="${y}" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`);
+  [0,.5,1].forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="86" y2="98" stroke="var(--ink)" stroke-width="2"/><line x1="${X(v)}" x2="${X(v)}" y1="152" y2="164" stroke="var(--ink)" stroke-width="2"/><text x="${X(v)}" y="81" text-anchor="middle">${v}</text><text x="${X(v)}" y="181" text-anchor="middle">${v*55}</text>`);
+  const same=Math.abs(a.fr-b.fr)*(W-32)/2.15<9;
+  A.forEach((o,i)=>{const x=X(o.fr)+(same?(i?5:-5):0);s+=`<line x1="${x}" x2="${x}" y1="92" y2="158" stroke="${o.c}" stroke-width="3"/><circle cx="${x}" cy="92" r="5" fill="${o.c}"/><circle cx="${x}" cy="158" r="5" fill="${o.c}"/>`});return s},A.map(o=>`${o.n}: position ${n3(o.fr)} becomes a lead of ${n1(o.ld)} marks`).join('; '));
+ put(4,H,W=>A.map((o,i)=>row(i*112,W,mk(W),`${o.n}: ${n1(o.N)} normalised marks`,0,108,[[30,'strong, 30'],[85,'toppers, 85']],30,o.N,o.c,n1(o.N))).join(''),A.map(o=>`${o.n} gets ${n1(o.N)} normalised marks`).join('; '));
+ const ex=(i,fn)=>$('x'+i).innerHTML=A.map(o=>`<div>${K(`\\text{${o.n}: }`+fn(o))}</div>`).join('');
+ ex(1,o=>`${o.M}-${o.q}=${o.l}`);ex(2,o=>`\\dfrac{${o.l}}{${o.t}-${o.q}}=\\dfrac{${o.l}}{${o.g}}${Math.abs(o.fr*1000-Math.round(o.fr*1000))<1e-9?'=':'\\approx '}${n3(o.fr)}`);
+ ex(3,o=>`${pr(o.fr,n3)}\\times(85-30)\\approx ${k1(o.ld)}`.replace(Math.abs(o.ld*10-Math.round(o.ld*10))<1e-9?'\\approx':'~','='));ex(4,o=>`${pr(o.ld,k1)}+30=${k1(o.N)}`);
+ const eq=Math.abs(a.fr-b.fr)<.0005,[w,l]=a.fr>b.fr?[a,b]:[b,a];
+ $('t1').textContent=`These two numbers can't be compared yet, because each is counted in a different session's marks.`;
+ $('t2').textContent=eq?'Both are the same share of the way, so they did equally well in their own sessions.':`${w.n} is further along, so ${w.n} did better relative to their own session${w.M<l.M?', even with fewer raw marks':w.M==l.M?', even though the raw marks are equal':''}.`;
+ $('t3').textContent='Both now use one ruler: the 55 marks between the strong student and the toppers over the whole paper.';
+ $('t4').textContent=eq?`Raw marks of ${a.M} and ${b.M} both become ${n1(a.N)}.`:`Raw marks of ${a.M} and ${b.M} become ${n1(a.N)} and ${n1(b.N)}. Now the two can be compared.`}
+document.querySelectorAll('#pre button').forEach(e=>e.onclick=()=>{const p=PR[e.dataset.i];[['sV',p[1]],['sY',p[2]]].forEach(([i,v])=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:true}))})});
+['sV','sY'].forEach(i=>$(i).addEventListener('input',pics));
+const rp=new ResizeObserver(pics);rp.observe($('gen'));pics();
 const ro=new ResizeObserver(()=>{hist();calc()});ro.observe($('hist'));hist();calc();
 }</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
